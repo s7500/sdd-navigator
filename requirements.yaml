@@ -1,0 +1,105 @@
+requirements:
+  - id: SCS-SCAN-001
+    type: FR
+    title: Parse requirements.yaml
+    description: "Service MUST read requirements.yaml and fail with a clear error when the file is missing or malformed."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-SCAN-002
+    type: FR
+    title: Scan @req annotations across supported languages
+    description: "Scanner MUST detect @req annotations in .rs, .ts, .js, .py, .dart, and .go files and classify impl vs test by path patterns."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-SCAN-003
+    type: FR
+    title: Detect orphan references
+    description: "Scanner MUST report orphan annotations and orphan tasks that reference requirement IDs absent from requirements.yaml."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-SCAN-004
+    type: FR
+    title: Compute coverage and aggregate stats
+    description: "Service MUST compute per-requirement coverage status and project-level aggregate metrics for requirements, annotations, tasks, and overall coverage percentage."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-SCAN-005
+    type: FR
+    title: Maintain in-memory scan state
+    description: "Service MUST store latest scan result in memory with status lifecycle idle/scanning/completed/failed and timestamps."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-SCAN-006
+    type: AR
+    title: Self-host traceability for own repository
+    description: "Repository SHOULD be self-scannable in strict mode, with code and tests annotated against this requirements.yaml."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-API-001
+    type: FR
+    title: Expose read endpoints from OpenAPI contract
+    description: "HTTP service MUST implement GET /healthcheck, /stats, /requirements, /requirements/{requirementId}, /annotations, and /tasks according to the API contract."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-API-002
+    type: FR
+    title: Expose scan trigger and polling endpoints
+    description: "HTTP service MUST implement POST /scan and GET /scan, returning 202 for scan trigger and current scan lifecycle details."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-API-003
+    type: FR
+    title: Validate query filters and sorting
+    description: "HTTP service MUST validate filter and sort query values and return structured 400 errors for invalid enum values."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-ERR-001
+    type: AR
+    title: Deterministic parse errors with location
+    description: "YAML parse errors MUST include line and column details whenever location is provided by parser diagnostics."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-ERR-002
+    type: AR
+    title: Continue scan on unreadable source files
+    description: "Scanner MUST skip unreadable source files with warnings and continue processing remaining files without panicking."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-CLI-001
+    type: FR
+    title: Provide scan and serve CLI modes
+    description: "Binary MUST support scan and serve subcommands and share the same scanner implementation between CLI and HTTP modes."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-CLI-002
+    type: FR
+    title: Strict mode exit semantics
+    description: "scan --strict MUST exit non-zero when uncovered requirements or orphan references are detected."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-TEST-001
+    type: FR
+    title: Verify API and scanner through tests
+    description: "Test suite MUST include scanner and API validation scenarios with fixture projects covering normal and edge cases."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"
+
+  - id: SCS-TEST-002
+    type: FR
+    title: Verify multi-language annotation support
+    description: "Test suite MUST assert annotation scanning behavior across every supported file extension."
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:00:00Z"

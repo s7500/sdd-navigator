@@ -1,0 +1,46 @@
+tasks:
+  - id: TASK-001
+    requirementId: SCS-SCAN-001
+    title: Implement requirements and tasks YAML loaders
+    status: done
+    assignee: candidate
+    createdAt: "2026-03-18T09:00:00Z"
+    updatedAt: "2026-03-18T09:20:00Z"
+
+  - id: TASK-002
+    requirementId: SCS-SCAN-002
+    title: Implement recursive annotation scanner
+    status: done
+    assignee: candidate
+    createdAt: "2026-03-18T09:20:00Z"
+    updatedAt: "2026-03-18T10:00:00Z"
+
+  - id: TASK-003
+    requirementId: SCS-API-001
+    title: Implement OpenAPI-aligned read endpoints
+    status: done
+    assignee: candidate
+    createdAt: "2026-03-18T10:00:00Z"
+    updatedAt: "2026-03-18T10:50:00Z"
+
+  - id: TASK-004
+    requirementId: SCS-API-002
+    title: Implement async scan trigger and polling status
+    status: in_progress
+    assignee: candidate
+    createdAt: "2026-03-18T10:50:00Z"
+    updatedAt: "2026-03-18T11:30:00Z"
+
+  - id: TASK-005
+    requirementId: SCS-TEST-001
+    title: Add fixture-based scanner and API tests
+    status: open
+    createdAt: "2026-03-18T11:30:00Z"
+    updatedAt: "2026-03-18T11:30:00Z"
+
+  - id: TASK-006
+    requirementId: SCS-CLI-002
+    title: Enforce strict mode non-zero exit on violations
+    status: open
+    createdAt: "2026-03-18T11:30:00Z"
+    updatedAt: "2026-03-18T11:30:00Z"

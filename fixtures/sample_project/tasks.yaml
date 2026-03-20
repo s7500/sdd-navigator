@@ -1,0 +1,21 @@
+tasks:
+  - id: TASK-001
+    requirementId: FR-AUTH-001
+    title: Implement login flow
+    status: done
+    createdAt: "2026-02-05T10:00:00Z"
+    updatedAt: "2026-02-06T10:00:00Z"
+
+  - id: TASK-002
+    requirementId: FR-API-003
+    title: Add export endpoint
+    status: in_progress
+    createdAt: "2026-02-05T10:00:00Z"
+    updatedAt: "2026-02-06T10:00:00Z"
+
+  - id: TASK-003
+    requirementId: FR-UNKNOWN-999
+    title: Legacy orphan task
+    status: open
+    createdAt: "2026-02-05T10:00:00Z"
+    updatedAt: "2026-02-06T10:00:00Z"

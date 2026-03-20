@@ -1,0 +1,35 @@
+requirements:
+  - id: FR-AUTH-001
+    type: FR
+    title: User login
+    description: "System MUST authenticate users and return access tokens."
+    createdAt: "2026-02-01T09:00:00Z"
+    updatedAt: "2026-02-05T09:00:00Z"
+
+  - id: FR-AUTH-002
+    type: FR
+    title: Password reset
+    description: "System MUST process password reset requests."
+    createdAt: "2026-02-01T09:00:00Z"
+    updatedAt: "2026-02-05T09:00:00Z"
+
+  - id: FR-API-003
+    type: FR
+    title: Export endpoint
+    description: "System SHOULD expose export API."
+    createdAt: "2026-02-01T09:00:00Z"
+    updatedAt: "2026-02-05T09:00:00Z"
+
+  - id: AR-PERF-001
+    type: AR
+    title: Scan performance
+    description: "Scanner MUST finish quickly for medium repositories."
+    createdAt: "2026-02-01T09:00:00Z"
+    updatedAt: "2026-02-05T09:00:00Z"
+
+  - id: FR-MISC-004
+    type: FR
+    title: Unimplemented requirement
+    description: "This requirement intentionally has no annotations."
+    createdAt: "2026-02-01T09:00:00Z"
+    updatedAt: "2026-02-05T09:00:00Z"
