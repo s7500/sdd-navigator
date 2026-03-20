@@ -1,0 +1,3 @@
+requirements:
+  - id: BAD
+    title: broken: [

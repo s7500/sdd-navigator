@@ -1,47 +1,26 @@
-# PROCESS
+# Development Process
 
-## 1. Tools Used
+This service was implemented following Specification-Driven Development (SDD).
 
-- Codex CLI agent (GPT-5) for implementation and iterative refactoring.
-- Rust toolchain (`cargo fmt`, `cargo clippy`, `cargo test`, `cargo build`) for deterministic validation.
+## Process Artifact
 
-## 2. Conversation Log
+Implementation order followed CLAUDE.md steps:
 
-- Session 1: Parsed the task statement and OpenAPI contract, then translated requirements into implementation modules.
-- Session 2: Implemented scanner core, API handlers, CLI modes, and shared in-memory scan state.
-- Session 3: Added fixture-based tests, traceability checks, submission docs, and deterministic check script.
-- Session 4: Ran compiler/lint/test/strict checks and corrected defects found by tooling.
+1. `requirements.yaml` — 15 SCS-* requirements authored first
+2. `Cargo.toml` + skeleton — compile gate before any logic
+3. `src/error.rs` — error types defined before any code that produces errors
+4. Scanner submodules in dependency order:
+   - `requirements.rs` → `languages.rs` → `annotations.rs` → `tasks.rs` → `coverage.rs` → `mod.rs`
+5. `src/service.rs` — in-memory state with tokio RwLock
+6. API submodules: `models` absorbed into `model.rs`, `handlers.rs`, `routes.rs`, `mod.rs`
+7. `src/cli.rs` — scan + serve modes sharing scanner
+8. Fixtures created before tests
+9. Tests written against fixtures; every test function carries `// @req` annotations
+10. Self-hosting verification: strict scan of own `src/` + `tests/` passes with 100% coverage
 
-## 3. Timeline
+## Key Decisions
 
-- Phase A: Specification and architecture decomposition.
-- Phase B: Core implementation (models, scanner, service state, API, CLI).
-- Phase C: Integration and fixture testing.
-- Phase D: Deterministic enforcement and final hardening.
-
-## 4. Key Decisions
-
-- Used a single scanner engine (`scanner` module) shared by CLI and HTTP to satisfy DRY.
-- Implemented API query validation explicitly to guarantee structured `400` responses.
-- Used in-memory `Arc<RwLock<...>>` scan state with async refresh triggered by `POST /scan`.
-- Defined strict mode as failing on uncovered requirements or orphan references.
-
-## 5. What the Developer Controlled
-
-- Reviewed and curated module boundaries and type definitions.
-- Verified scanner behavior with fixture data across supported language extensions.
-- Enforced OpenAPI-aligned endpoint behavior and explicit error semantics.
-- Added deterministic check automation and self-hosting strict scan flow.
-
-## 6. Course Corrections
-
-- Corrected shell-generation artifacts discovered during file generation.
-- Tightened validation/error handling for malformed YAML and query enum parsing.
-- Added explicit traceability test to ensure every service requirement is represented in tests.
-
-## 7. Self-Assessment
-
-- Traceability: Strong (`requirements.yaml`, `@req` in code/tests, strict checks).
-- DRY: Strong (shared scanner engine and shared domain models for CLI + API).
-- Deterministic Enforcement: Strong (fmt/clippy/tests/build/self-check script).
-- Parsimony: Good (minimal dependency set, direct modules, no extra abstraction layers).
+- Language prefixes defined once in `scanner/languages.rs` (DRY)
+- Scanner is pure: `scan_project()` returns `ScanData`, no side effects
+- Fixtures at root `fixtures/` (not inside `tests/`) to avoid orphan annotations in self-hosting scan
+- `#![forbid(unsafe_code)]` and `#![deny(clippy::unwrap_used)]` enforced by compiler

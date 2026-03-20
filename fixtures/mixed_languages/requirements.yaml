@@ -1,0 +1,7 @@
+requirements:
+  - id: FR-MIX-001
+    type: FR
+    title: Multi-language requirement
+    description: "System MUST support annotations in all 6 languages."
+    createdAt: "2026-03-01T09:00:00Z"
+    updatedAt: "2026-03-01T09:00:00Z"

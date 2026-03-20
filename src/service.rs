@@ -8,7 +8,7 @@ use tokio::sync::RwLock;
 use crate::{
     error::AppError,
     model::{HealthStatus, ScanData, ScanLifecycleStatus, ScanStatus},
-    scanner::{ScanConfig, scan_project},
+    scanner::{scan_project, ScanConfig},
 };
 
 #[derive(Debug)]
@@ -112,7 +112,6 @@ impl ScanService {
             completed_at: None,
             duration: None,
         };
-
         started_at
     }
 
@@ -120,7 +119,7 @@ impl ScanService {
         let config = self.config.clone();
         tokio::task::spawn_blocking(move || scan_project(&config))
             .await
-            .map_err(|error| AppError::internal(format!("scan task join error: {error}")))?
+            .map_err(|err| AppError::internal(format!("scan task join error: {err}")))?
     }
 
     async fn finish_scan(
@@ -146,14 +145,14 @@ impl ScanService {
                 state.data = Some(data.clone());
                 Ok(data)
             }
-            Err(error) => {
+            Err(err) => {
                 state.status = ScanStatus {
                     status: ScanLifecycleStatus::Failed,
                     started_at,
                     completed_at: Some(completed_at),
                     duration: Some(duration),
                 };
-                Err(error)
+                Err(err)
             }
         }
     }

@@ -3,9 +3,9 @@
 use std::{io, path::PathBuf};
 
 use axum::{
-    Json,
     http::StatusCode,
     response::{IntoResponse, Response},
+    Json,
 };
 use thiserror::Error;
 

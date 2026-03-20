@@ -2,7 +2,7 @@
 // @req SCS-CLI-001
 
 use clap::Parser;
-use sdd_coverage::cli::{Cli, run};
+use sdd_coverage::cli::{run, Cli};
 
 #[tokio::main]
 async fn main() {
