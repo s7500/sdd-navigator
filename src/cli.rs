@@ -67,10 +67,7 @@ pub async fn run(cli: Cli, version: &str) -> Result<i32, AppError> {
             let strict_passed = violations.is_empty();
 
             let output = ScanCliOutput {
-                requirements: data.requirements,
-                annotations: data.annotations,
-                tasks: data.tasks,
-                stats: data.stats,
+                data,
                 strict_passed,
             };
 

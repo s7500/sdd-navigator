@@ -41,8 +41,8 @@ pub async fn list_requirements(
     State(state): State<AppState>,
     Query(params): Query<HashMap<String, String>>,
 ) -> Result<Json<Vec<Requirement>>, AppError> {
-    let req_type = parse_requirement_type(params.get("type"))?;
-    let status = parse_coverage_status(params.get("status"))?;
+    let req_type = parse_query::<RequirementType>("requirement type", params.get("type"))?;
+    let status = parse_query::<CoverageStatus>("coverage status", params.get("status"))?;
     let sort = parse_sort_field(params.get("sort"))?;
     let order = parse_order(params.get("order"))?;
 
@@ -96,7 +96,7 @@ pub async fn list_annotations(
     State(state): State<AppState>,
     Query(params): Query<HashMap<String, String>>,
 ) -> Result<Json<Vec<crate::model::Annotation>>, AppError> {
-    let ann_type = parse_annotation_type(params.get("type"))?;
+    let ann_type = parse_query::<AnnotationType>("annotation type", params.get("type"))?;
     let only_orphans = parse_bool(params.get("orphans"))?.unwrap_or(false);
 
     let data = state.snapshot().await?;
@@ -120,7 +120,7 @@ pub async fn list_tasks(
     State(state): State<AppState>,
     Query(params): Query<HashMap<String, String>>,
 ) -> Result<Json<Vec<Task>>, AppError> {
-    let task_status = parse_task_status(params.get("status"))?;
+    let task_status = parse_query::<TaskStatus>("task status", params.get("status"))?;
     let only_orphans = parse_bool(params.get("orphans"))?.unwrap_or(false);
     let sort = parse_sort_field(params.get("sort"))?;
     let order = parse_order(params.get("order"))?;
@@ -186,64 +186,70 @@ fn sort_items<T, K, D>(
     }
 }
 
-fn parse_requirement_type(value: Option<&String>) -> Result<Option<RequirementType>, AppError> {
-    let allowed = RequirementType::ALL
+trait QueryEnum: Sized + 'static {
+    fn all() -> &'static [Self];
+    fn as_str(&self) -> &'static str;
+    fn parse(s: &str) -> Option<Self>;
+}
+
+impl QueryEnum for RequirementType {
+    fn all() -> &'static [Self] {
+        &RequirementType::ALL
+    }
+    fn as_str(&self) -> &'static str {
+        RequirementType::as_str(*self)
+    }
+    fn parse(s: &str) -> Option<Self> {
+        RequirementType::parse(s)
+    }
+}
+
+impl QueryEnum for CoverageStatus {
+    fn all() -> &'static [Self] {
+        &CoverageStatus::ALL
+    }
+    fn as_str(&self) -> &'static str {
+        CoverageStatus::as_str(*self)
+    }
+    fn parse(s: &str) -> Option<Self> {
+        CoverageStatus::parse(s)
+    }
+}
+
+impl QueryEnum for AnnotationType {
+    fn all() -> &'static [Self] {
+        &AnnotationType::ALL
+    }
+    fn as_str(&self) -> &'static str {
+        AnnotationType::as_str(*self)
+    }
+    fn parse(s: &str) -> Option<Self> {
+        AnnotationType::parse(s)
+    }
+}
+
+impl QueryEnum for TaskStatus {
+    fn all() -> &'static [Self] {
+        &TaskStatus::ALL
+    }
+    fn as_str(&self) -> &'static str {
+        TaskStatus::as_str(*self)
+    }
+    fn parse(s: &str) -> Option<Self> {
+        TaskStatus::parse(s)
+    }
+}
+
+fn parse_query<T: QueryEnum>(label: &str, value: Option<&String>) -> Result<Option<T>, AppError> {
+    let allowed = T::all()
         .iter()
         .map(|t| t.as_str())
         .collect::<Vec<_>>()
         .join("|");
     match value.map(String::as_str) {
         None => Ok(None),
-        Some(raw) => RequirementType::parse(raw).map(Some).ok_or_else(|| {
-            AppError::bad_request(format!(
-                "invalid requirement type '{raw}', expected {allowed}"
-            ))
-        }),
-    }
-}
-
-fn parse_coverage_status(value: Option<&String>) -> Result<Option<CoverageStatus>, AppError> {
-    let allowed = CoverageStatus::ALL
-        .iter()
-        .map(|s| s.as_str())
-        .collect::<Vec<_>>()
-        .join("|");
-    match value.map(String::as_str) {
-        None => Ok(None),
-        Some(raw) => CoverageStatus::parse(raw).map(Some).ok_or_else(|| {
-            AppError::bad_request(format!(
-                "invalid coverage status '{raw}', expected {allowed}"
-            ))
-        }),
-    }
-}
-
-fn parse_annotation_type(value: Option<&String>) -> Result<Option<AnnotationType>, AppError> {
-    let allowed = AnnotationType::ALL
-        .iter()
-        .map(|t| t.as_str())
-        .collect::<Vec<_>>()
-        .join("|");
-    match value.map(String::as_str) {
-        None => Ok(None),
-        Some(raw) => AnnotationType::parse(raw).map(Some).ok_or_else(|| {
-            AppError::bad_request(format!(
-                "invalid annotation type '{raw}', expected {allowed}"
-            ))
-        }),
-    }
-}
-
-fn parse_task_status(value: Option<&String>) -> Result<Option<TaskStatus>, AppError> {
-    let allowed = TaskStatus::ALL
-        .iter()
-        .map(|s| s.as_str())
-        .collect::<Vec<_>>()
-        .join("|");
-    match value.map(String::as_str) {
-        None => Ok(None),
-        Some(raw) => TaskStatus::parse(raw).map(Some).ok_or_else(|| {
-            AppError::bad_request(format!("invalid task status '{raw}', expected {allowed}"))
+        Some(raw) => T::parse(raw).map(Some).ok_or_else(|| {
+            AppError::bad_request(format!("invalid {label} '{raw}', expected {allowed}"))
         }),
     }
 }

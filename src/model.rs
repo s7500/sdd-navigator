@@ -224,7 +224,7 @@ pub struct ScanStatus {
     pub duration: Option<i64>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ScanData {
     pub requirements: Vec<Requirement>,
     pub annotations: Vec<Annotation>,

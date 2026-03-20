@@ -14,13 +14,17 @@
 // @req SCS-CLI-001
 // @req SCS-CLI-002
 mod common;
-use std::{fs, path::PathBuf};
+use std::path::PathBuf;
 
 use axum::{
     body::{to_bytes, Body},
     http::{Request, StatusCode},
 };
-use sdd_coverage::{api, model::RequirementsFile, scanner::ScanConfig, service::ScanService};
+use sdd_coverage::{
+    api,
+    scanner::{scan_project, strict_failures, ScanConfig},
+    service::ScanService,
+};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use tower::ServiceExt;
@@ -310,46 +314,17 @@ fn test_every_requirement_annotated() {
     // @req SCS-SCAN-006
     // @req SCS-TEST-001
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let req_path = root.join("requirements.yaml");
-    let scan_roots = [root.join("src"), root.join("tests")];
-
-    let text = fs::read_to_string(&req_path).expect("read requirements.yaml");
-    let parsed: RequirementsFile = serde_yaml::from_str(&text).expect("parse requirements.yaml");
-
-    let mut corpus = String::new();
-    let mut files_without_annotations: Vec<String> = Vec::new();
-
-    for scan_root in &scan_roots {
-        for entry in walkdir::WalkDir::new(scan_root)
-            .into_iter()
-            .filter_map(Result::ok)
-        {
-            let path = entry.path();
-            if entry.file_type().is_file()
-                && path.extension().and_then(|e| e.to_str()) == Some("rs")
-            {
-                let content = fs::read_to_string(path).unwrap_or_default();
-                if !content.contains("@req ") {
-                    files_without_annotations.push(path.display().to_string());
-                }
-                corpus.push_str(&content);
-                corpus.push('\n');
-            }
-        }
-    }
-
-    assert!(
-        files_without_annotations.is_empty(),
-        "files missing traceability annotations: {}",
-        files_without_annotations.join(", ")
+    let config = ScanConfig::new(
+        root.join("requirements.yaml"),
+        root.join("tasks.yaml"),
+        root.join("src"),
+        root.join("tests"),
     );
-
-    for req in parsed.requirements {
-        let needle = format!("@req {}", req.id);
-        assert!(
-            corpus.contains(&needle),
-            "missing traceability for requirement {}",
-            req.id
-        );
-    }
+    let data = scan_project(&config).expect("scan failed");
+    let failures = strict_failures(&data);
+    assert!(
+        failures.is_empty(),
+        "self-hosting violations:\n{}",
+        failures.join("\n")
+    );
 }
