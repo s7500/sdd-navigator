@@ -1,6 +1,6 @@
 // @req SCS-SCAN-001
 // @req SCS-ERR-001
-use std::{fs, path::Path};
+use std::path::Path;
 
 use chrono::{DateTime, Utc};
 
@@ -10,14 +10,7 @@ use crate::{
 };
 
 pub fn load_requirements(path: &Path, now: DateTime<Utc>) -> Result<Vec<Requirement>, AppError> {
-    let yaml = fs::read_to_string(path).map_err(|source| AppError::Io {
-        path: path.to_path_buf(),
-        source,
-    })?;
-
-    let parsed: RequirementsFile =
-        serde_yaml::from_str(&yaml).map_err(|err| AppError::from_yaml(path.to_path_buf(), err))?;
-
+    let parsed: RequirementsFile = super::load_yaml(path)?;
     Ok(parsed
         .requirements
         .into_iter()

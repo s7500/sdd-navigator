@@ -53,10 +53,15 @@ jobs:
             --strict
 
       - name: check-commit-messages
-        if: github.event_name == 'pull_request'
         run: |
-          MISSING=$(git log --format="%s" origin/${{ github.base_ref }}..HEAD \
-            | grep -vE '\[SCS-[A-Z]+-[0-9]+\]')
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="origin/${{ github.base_ref }}..HEAD"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            RANGE="-1"
+          else
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+          fi
+          MISSING=$(git log --format="%s" $RANGE | grep -vE '\[SCS-[A-Z]+-[0-9]+\]' || true)
           if [ -n "$MISSING" ]; then
             echo "Commits missing requirement ID:"; echo "$MISSING"; exit 1
           fi

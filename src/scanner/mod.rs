@@ -15,6 +15,7 @@ pub mod tasks;
 
 use std::{
     collections::HashSet,
+    fs,
     path::{Path, PathBuf},
 };
 
@@ -60,6 +61,14 @@ pub fn default_tasks_path(requirements_path: &Path) -> PathBuf {
         || PathBuf::from("tasks.yaml"),
         |parent| parent.join("tasks.yaml"),
     )
+}
+
+pub(super) fn load_yaml<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, AppError> {
+    let yaml = fs::read_to_string(path).map_err(|source| AppError::Io {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    serde_yaml::from_str(&yaml).map_err(|err| AppError::from_yaml(path.to_path_buf(), err))
 }
 
 pub fn scan_project(config: &ScanConfig) -> Result<ScanData, AppError> {

@@ -1,6 +1,6 @@
 // @req SCS-SCAN-003
 // @req SCS-SCAN-005
-use std::{fs, path::Path};
+use std::path::Path;
 
 use chrono::{DateTime, Utc};
 
@@ -10,14 +10,7 @@ use crate::{
 };
 
 pub fn load_tasks(path: &Path, now: DateTime<Utc>) -> Result<Vec<Task>, AppError> {
-    let yaml = fs::read_to_string(path).map_err(|source| AppError::Io {
-        path: path.to_path_buf(),
-        source,
-    })?;
-
-    let parsed: TasksFile =
-        serde_yaml::from_str(&yaml).map_err(|err| AppError::from_yaml(path.to_path_buf(), err))?;
-
+    let parsed: TasksFile = super::load_yaml(path)?;
     let mut tasks: Vec<Task> = parsed
         .tasks
         .into_iter()
