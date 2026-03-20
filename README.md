@@ -8,6 +8,14 @@
 cargo build --release
 ```
 
+## Setup
+
+Enable the commit-message traceability gate (once per clone):
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## CLI Usage
 
 ### Scan mode

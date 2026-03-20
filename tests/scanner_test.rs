@@ -9,6 +9,7 @@ use std::fs;
 
 use sdd_coverage::{
     error::AppError,
+    scanner::languages::SUPPORTED_EXTENSIONS,
     scanner::{is_test_path, scan_project, ScanConfig},
 };
 
@@ -106,7 +107,7 @@ fn test_scan_annotations_all_languages() {
         .filter_map(|a| std::path::Path::new(&a.file).extension()?.to_str())
         .collect();
 
-    for ext in &["rs", "ts", "js", "py", "go", "dart"] {
+    for ext in SUPPORTED_EXTENSIONS {
         assert!(extensions.contains(ext), "missing extension: {ext}");
     }
 }

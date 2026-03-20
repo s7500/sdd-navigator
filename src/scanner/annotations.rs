@@ -9,7 +9,9 @@ use walkdir::WalkDir;
 
 use crate::model::{Annotation, AnnotationType};
 
-use super::languages;
+use super::languages::{
+    self, TEST_FILE_NAME_PREFIXES, TEST_FILE_NAME_SUBSTRINGS, TEST_PATH_SEGMENTS,
+};
 
 static REQ_ID_REGEX: OnceLock<Regex> = OnceLock::new();
 
@@ -26,14 +28,13 @@ pub fn is_test_path(path: &str) -> bool {
         .unwrap_or("")
         .to_ascii_lowercase();
 
-    lower.contains("/tests/")
-        || lower.contains("tests/")
-        || lower.starts_with("tests/")
-        || lower.contains("/test/")
-        || file_name.starts_with("test_")
-        || file_name.contains("_test.")
-        || file_name.contains(".test.")
-        || file_name.contains("_spec.")
+    TEST_PATH_SEGMENTS.iter().any(|seg| lower.contains(*seg))
+        || TEST_FILE_NAME_PREFIXES
+            .iter()
+            .any(|pre| file_name.starts_with(pre))
+        || TEST_FILE_NAME_SUBSTRINGS
+            .iter()
+            .any(|sub| file_name.contains(sub))
 }
 
 fn is_supported_file(path: &Path) -> bool {

@@ -4,6 +4,9 @@ set -euo pipefail
 
 echo "=== SDD Navigator Self-Check ==="
 
+echo "0. Enabling commit-msg hook..."
+git config core.hooksPath .githooks
+
 echo "1. Formatting..."
 cargo fmt --check
 
