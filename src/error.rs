@@ -9,7 +9,11 @@ use axum::{
 };
 use thiserror::Error;
 
-use crate::model::ErrorResponse;
+#[derive(Debug, serde::Serialize)]
+pub struct ErrorResponse {
+    pub error: String,
+    pub message: String,
+}
 
 #[derive(Debug, Error)]
 pub enum AppError {

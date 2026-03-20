@@ -143,14 +143,6 @@ pub enum ScanLifecycleStatus {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub struct Healthcheck {
-    pub status: HealthStatus,
-    pub version: String,
-    pub timestamp: DateTime<Utc>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
 pub struct Requirement {
     pub id: String,
     #[serde(rename = "type")]
@@ -184,15 +176,6 @@ pub struct Task {
     pub assignee: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct RequirementDetail {
-    #[serde(flatten)]
-    pub requirement: Requirement,
-    pub annotations: Vec<Annotation>,
-    pub tasks: Vec<Task>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -241,28 +224,12 @@ pub struct ScanStatus {
     pub duration: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ErrorResponse {
-    pub error: String,
-    pub message: String,
-}
-
 #[derive(Debug, Clone)]
 pub struct ScanData {
     pub requirements: Vec<Requirement>,
     pub annotations: Vec<Annotation>,
     pub tasks: Vec<Task>,
     pub stats: Stats,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ScanCliOutput {
-    pub requirements: Vec<Requirement>,
-    pub annotations: Vec<Annotation>,
-    pub tasks: Vec<Task>,
-    pub stats: Stats,
-    pub strict_passed: bool,
 }
 
 #[derive(Debug, Deserialize)]

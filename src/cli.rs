@@ -5,9 +5,8 @@ use std::{net::SocketAddr, path::PathBuf};
 use clap::{Parser, Subcommand};
 
 use crate::{
-    api,
+    api::{self, models::ScanCliOutput},
     error::AppError,
-    model::ScanCliOutput,
     scanner::{default_tasks_path, scan_project, strict_failures, ScanConfig},
     service::ScanService,
 };

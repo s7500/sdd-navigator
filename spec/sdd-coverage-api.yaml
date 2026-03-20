@@ -1,0 +1,386 @@
+openapi: 3.0.3
+info:
+  title: SDD Coverage API
+  version: 3.0.0
+  description: |
+    REST API for the SDD Navigator Service. Scans codebases for @req annotations,
+    cross-references them with requirements.yaml and tasks.yaml, and serves
+    coverage metrics.
+
+paths:
+  /healthcheck:
+    get:
+      operationId: healthcheck
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Healthcheck'
+
+  /stats:
+    get:
+      operationId: getStats
+      summary: Aggregate coverage statistics
+      responses:
+        '200':
+          description: Coverage statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /requirements:
+    get:
+      operationId: listRequirements
+      summary: List all requirements with optional filtering and sorting
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [FR, AR]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [covered, partial, missing]
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, updatedAt]
+            default: id
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: List of requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Requirement'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /requirements/{requirementId}:
+    get:
+      operationId: getRequirement
+      summary: Get a single requirement with its annotations and tasks
+      parameters:
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Requirement detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /annotations:
+    get:
+      operationId: listAnnotations
+      summary: List annotations with optional filtering
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [impl, test]
+        - name: orphans
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of annotations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Annotation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /tasks:
+    get:
+      operationId: listTasks
+      summary: List tasks with optional filtering and sorting
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, in_progress, done]
+        - name: orphans
+          in: query
+          schema:
+            type: boolean
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, updatedAt]
+            default: id
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /scan:
+    post:
+      operationId: triggerScan
+      summary: Trigger an asynchronous scan
+      responses:
+        '202':
+          description: Scan accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanStatus'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      operationId: getScanStatus
+      summary: Get the current scan status
+      responses:
+        '200':
+          description: Scan status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanStatus'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Healthcheck:
+      type: object
+      required: [status, version, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded]
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    Requirement:
+      type: object
+      required: [id, type, title, description, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [FR, AR]
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [covered, partial, missing]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    RequirementDetail:
+      allOf:
+        - $ref: '#/components/schemas/Requirement'
+        - type: object
+          required: [annotations, tasks]
+          properties:
+            annotations:
+              type: array
+              items:
+                $ref: '#/components/schemas/Annotation'
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+
+    Annotation:
+      type: object
+      required: [file, line, reqId, type, snippet]
+      properties:
+        file:
+          type: string
+        line:
+          type: integer
+        reqId:
+          type: string
+        type:
+          type: string
+          enum: [impl, test]
+        snippet:
+          type: string
+
+    Task:
+      type: object
+      required: [id, requirementId, title, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        requirementId:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, done]
+        assignee:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Stats:
+      type: object
+      required: [requirements, annotations, tasks, coverage, lastScanAt]
+      properties:
+        requirements:
+          $ref: '#/components/schemas/RequirementStats'
+        annotations:
+          $ref: '#/components/schemas/AnnotationStats'
+        tasks:
+          $ref: '#/components/schemas/TaskStats'
+        coverage:
+          type: number
+          format: double
+        lastScanAt:
+          type: string
+          format: date-time
+
+    RequirementStats:
+      type: object
+      required: [total, byType, byStatus]
+      properties:
+        total:
+          type: integer
+        byType:
+          type: object
+          additionalProperties:
+            type: integer
+        byStatus:
+          type: object
+          additionalProperties:
+            type: integer
+
+    AnnotationStats:
+      type: object
+      required: [total, impl, test, orphans]
+      properties:
+        total:
+          type: integer
+        impl:
+          type: integer
+        test:
+          type: integer
+        orphans:
+          type: integer
+
+    TaskStats:
+      type: object
+      required: [total, byStatus, orphans]
+      properties:
+        total:
+          type: integer
+        byStatus:
+          type: object
+          additionalProperties:
+            type: integer
+        orphans:
+          type: integer
+
+    ScanStatus:
+      type: object
+      required: [status, startedAt]
+      properties:
+        status:
+          type: string
+          enum: [idle, scanning, completed, failed]
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid query parameter
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -15,13 +15,15 @@ use chrono::Utc;
 use crate::{
     error::AppError,
     model::{
-        AnnotationType, CoverageStatus, Healthcheck, Requirement, RequirementDetail,
-        RequirementType, ScanStatus, Task, TaskStatus,
+        AnnotationType, CoverageStatus, Requirement, RequirementType, ScanStatus, Task, TaskStatus,
     },
     scanner::{filter_orphan_annotations, filter_orphan_tasks},
 };
 
-use super::AppState;
+use super::{
+    models::{Healthcheck, RequirementDetail},
+    AppState,
+};
 
 pub async fn healthcheck(State(state): State<AppState>) -> Result<Json<Healthcheck>, AppError> {
     Ok(Json(Healthcheck {

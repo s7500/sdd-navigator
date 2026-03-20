@@ -1,11 +1,7 @@
 // @req SCS-SCAN-002
 // @req SCS-SCAN-003
 // @req SCS-ERR-002
-use std::{
-    fs,
-    path::{Path, PathBuf},
-    sync::OnceLock,
-};
+use std::{fs, path::Path, sync::OnceLock};
 
 use regex::Regex;
 use tracing::warn;
@@ -125,18 +121,4 @@ fn relative_path(path: &Path, repo_root: &Path) -> String {
         .unwrap_or(path)
         .to_string_lossy()
         .replace('\\', "/")
-}
-
-pub fn scan_file_pub(
-    relative: &str,
-    content: &str,
-    default_type: Option<AnnotationType>,
-    out: &mut Vec<Annotation>,
-) {
-    scan_file(relative, content, default_type, req_id_regex(), out);
-}
-
-/// Return path relative to repo_root for test use.
-pub fn make_relative(path: &Path, root: &Path) -> PathBuf {
-    path.strip_prefix(root).unwrap_or(path).to_path_buf()
 }

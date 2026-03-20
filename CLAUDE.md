@@ -51,7 +51,17 @@ sdd-coverage/
 ├── Cargo.toml
 ├── requirements.yaml            # source of truth for service requirements
 ├── tasks.yaml                   # work items linked to requirements
-├── sdd-coverage-api.yaml        # OpenAPI spec (authoritative API contract)
+├── spec/
+│   └── sdd-coverage-api.yaml    # OpenAPI 3.0.3 spec (authoritative API contract)
+├── fixtures/                    # test fixture projects
+│   ├── valid_project/           # happy path fixture
+│   │   ├── requirements.yaml
+│   │   ├── tasks.yaml
+│   │   └── src/
+│   ├── empty_project/           # edge case: no annotations
+│   ├── malformed_yaml/          # edge case: broken YAML
+│   ├── orphan_annotations/      # edge case: refs to non-existent reqs
+│   └── mixed_languages/         # .rs, .ts, .py, .go, .js, .dart files
 ├── src/
 │   ├── main.rs                  # CLI + HTTP entrypoint
 │   ├── lib.rs                   # re-exports
@@ -66,21 +76,12 @@ sdd-coverage/
 │   │   ├── mod.rs
 │   │   ├── routes.rs            # endpoint wiring
 │   │   ├── handlers.rs          # request handlers — thin, delegate to scanner
-│   │   └── models.rs            # response types — derived from API spec schemas
+│   │   └── models.rs            # HTTP response types — Serialize only
 │   └── cli.rs                   # CLI argument parsing (clap)
 ├── tests/
 │   ├── scanner_test.rs          # unit: YAML parsing, annotation scanning
 │   ├── coverage_test.rs         # unit: coverage calculation
-│   ├── api_test.rs              # integration: HTTP endpoints
-│   └── fixtures/
-│       ├── valid_project/       # happy path fixture
-│       │   ├── requirements.yaml
-│       │   ├── tasks.yaml
-│       │   └── src/
-│       ├── empty_project/       # edge case: no annotations
-│       ├── malformed_yaml/      # edge case: broken YAML
-│       ├── orphan_annotations/  # edge case: refs to non-existent reqs
-│       └── mixed_languages/     # .rs, .ts, .py, .go, .js, .dart files
+│   └── api_test.rs              # integration: HTTP endpoints
 ├── README.md
 └── PROCESS.md                   # AI development process artifact
 ```
