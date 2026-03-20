@@ -35,6 +35,16 @@ cargo build --release      # release binary
 
 All five commands MUST pass before any commit.
 
+## Git Hooks
+
+Enable the commit-message traceability check (one-time per clone):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The `commit-msg` hook rejects commits whose message does not contain a requirement ID matching `[SCS-XXX-NNN]`.
+
 ## Code Conventions
 
 - `#![forbid(unsafe_code)]` in `main.rs` and `lib.rs`

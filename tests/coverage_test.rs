@@ -4,34 +4,19 @@
 // @req SCS-CLI-001
 // @req SCS-CLI-002
 // @req SCS-TEST-001
-use std::{collections::HashMap, path::PathBuf};
+mod common;
+use std::collections::HashMap;
 
 use sdd_coverage::{
     model::CoverageStatus,
     scanner::{scan_project, strict_failures, ScanConfig},
 };
 
-fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures")
-        .join(name)
-}
-
-fn valid_config() -> ScanConfig {
-    let dir = fixture("valid_project");
-    ScanConfig::new(
-        dir.join("requirements.yaml"),
-        dir.join("tasks.yaml"),
-        dir.join("src"),
-        dir.join("tests"),
-    )
-}
-
 #[test]
 fn test_coverage_statuses() {
     // @req SCS-SCAN-004
     // @req SCS-TEST-001
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
 
     let statuses: HashMap<String, CoverageStatus> = data
         .requirements
@@ -52,7 +37,7 @@ fn test_coverage_statuses() {
 #[test]
 fn test_annotation_counts() {
     // @req SCS-SCAN-004
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
     assert_eq!(data.stats.annotations.total, 8);
     assert_eq!(data.stats.annotations.r#impl, 6);
     assert_eq!(data.stats.annotations.test, 2);
@@ -62,7 +47,7 @@ fn test_annotation_counts() {
 #[test]
 fn test_coverage_percentage() {
     // @req SCS-SCAN-004
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
     // 2 covered / 5 total = 40%
     assert!((data.stats.coverage - 40.0).abs() < f64::EPSILON);
 }
@@ -70,7 +55,7 @@ fn test_coverage_percentage() {
 #[test]
 fn test_orphan_annotations_detected() {
     // @req SCS-SCAN-003
-    let dir = fixture("orphan_annotations");
+    let dir = common::fixture("orphan_annotations");
     let temp = tempfile::tempdir().expect("temp dir");
     let empty_tests = temp.path().join("tests");
     std::fs::create_dir_all(&empty_tests).expect("create empty tests");
@@ -93,7 +78,7 @@ fn test_orphan_annotations_detected() {
 #[test]
 fn test_orphan_tasks_detected() {
     // @req SCS-SCAN-003
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
     assert_eq!(data.stats.tasks.total, 3);
     assert_eq!(data.stats.tasks.orphans, 1);
     let orphan_task = data
@@ -107,7 +92,7 @@ fn test_orphan_tasks_detected() {
 #[test]
 fn test_strict_failures_valid_project() {
     // @req SCS-CLI-002
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
     let failures = strict_failures(&data);
     assert!(
         !failures.is_empty(),
@@ -126,7 +111,7 @@ fn test_strict_failures_valid_project() {
 #[test]
 fn test_empty_project_all_missing() {
     // @req SCS-SCAN-004
-    let dir = fixture("empty_project");
+    let dir = common::fixture("empty_project");
     let config = ScanConfig::new(
         dir.join("requirements.yaml"),
         dir.join("tasks.yaml"),
@@ -142,7 +127,7 @@ fn test_empty_project_all_missing() {
 #[test]
 fn test_requirement_stats_totals() {
     // @req SCS-SCAN-004
-    let data = scan_project(&valid_config()).expect("scan valid_project");
+    let data = scan_project(&common::valid_config()).expect("scan valid_project");
     assert_eq!(data.stats.requirements.total, 5);
     assert_eq!(data.stats.requirements.by_status.get("covered"), Some(&2));
     assert_eq!(data.stats.requirements.by_status.get("partial"), Some(&2));

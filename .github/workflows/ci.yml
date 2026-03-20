@@ -51,3 +51,12 @@ jobs:
             --source ./src \
             --tests ./tests \
             --strict
+
+      - name: check-commit-messages
+        if: github.event_name == 'pull_request'
+        run: |
+          MISSING=$(git log --format="%s" origin/${{ github.base_ref }}..HEAD \
+            | grep -vE '\[SCS-[A-Z]+-[0-9]+\]')
+          if [ -n "$MISSING" ]; then
+            echo "Commits missing requirement ID:"; echo "$MISSING"; exit 1
+          fi

@@ -4,35 +4,20 @@
 // @req SCS-ERR-002
 // @req SCS-TEST-001
 // @req SCS-TEST-002
-use std::{fs, path::PathBuf};
+mod common;
+use std::fs;
 
 use sdd_coverage::{
     error::AppError,
     scanner::{is_test_path, scan_project, ScanConfig},
 };
 
-fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures")
-        .join(name)
-}
-
-fn valid_config() -> ScanConfig {
-    let dir = fixture("valid_project");
-    ScanConfig::new(
-        dir.join("requirements.yaml"),
-        dir.join("tasks.yaml"),
-        dir.join("src"),
-        dir.join("tests"),
-    )
-}
-
 // ─── Requirements parsing ────────────────────────────────────────────────────
 
 #[test]
 fn test_load_requirements_valid() {
     // @req SCS-SCAN-001
-    let data = scan_project(&valid_config()).expect("valid project must scan");
+    let data = scan_project(&common::valid_config()).expect("valid project must scan");
     assert_eq!(data.requirements.len(), 5);
     let ids: Vec<&str> = data.requirements.iter().map(|r| r.id.as_str()).collect();
     assert!(ids.contains(&"FR-AUTH-001"));
@@ -43,7 +28,7 @@ fn test_load_requirements_valid() {
 fn test_load_requirements_missing_file() {
     // @req SCS-SCAN-001
     // @req SCS-ERR-001
-    let dir = fixture("valid_project");
+    let dir = common::fixture("valid_project");
     let config = ScanConfig::new(
         dir.join("nonexistent.yaml"),
         dir.join("tasks.yaml"),
@@ -61,7 +46,7 @@ fn test_load_requirements_missing_file() {
 fn test_load_requirements_malformed_yaml() {
     // @req SCS-SCAN-001
     // @req SCS-ERR-001
-    let dir = fixture("malformed_yaml");
+    let dir = common::fixture("malformed_yaml");
     let temp = tempfile::tempdir().expect("temp dir");
     let src = temp.path().join("src");
     let tests_dir = temp.path().join("tests");
@@ -92,7 +77,7 @@ fn test_load_requirements_malformed_yaml() {
 fn test_scan_annotations_all_languages() {
     // @req SCS-SCAN-002
     // @req SCS-TEST-002
-    let dir = fixture("mixed_languages");
+    let dir = common::fixture("mixed_languages");
     let config = ScanConfig::new(
         dir.join("requirements.yaml"),
         dir.join("tasks.yaml"),
@@ -130,7 +115,7 @@ fn test_scan_annotations_all_languages() {
 fn test_scan_annotations_only_src_dir() {
     // @req SCS-SCAN-002
     // @req SCS-TEST-002
-    let dir = fixture("mixed_languages");
+    let dir = common::fixture("mixed_languages");
     let temp = tempfile::tempdir().expect("temp dir");
     let empty_tests = temp.path().join("tests");
     fs::create_dir_all(&empty_tests).expect("create empty tests");

@@ -13,6 +13,7 @@
 // @req SCS-SCAN-006
 // @req SCS-CLI-001
 // @req SCS-CLI-002
+mod common;
 use std::{fs, path::PathBuf};
 
 use axum::{
@@ -24,14 +25,8 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 use tower::ServiceExt;
 
-fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures")
-        .join(name)
-}
-
 async fn test_app() -> axum::Router {
-    let dir = fixture("valid_project");
+    let dir = common::fixture("valid_project");
     let config = ScanConfig::new(
         dir.join("requirements.yaml"),
         dir.join("tasks.yaml"),

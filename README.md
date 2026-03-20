@@ -41,7 +41,7 @@ cargo build --release
 | GET | /healthcheck | Service health |
 | GET | /stats | Aggregate coverage statistics |
 | GET | /requirements | List requirements (filter by type, status; sort by id, updatedAt) |
-| GET | /requirements/{id} | Requirement detail with annotations and tasks |
+| GET | /requirements/{requirementId} | Requirement detail with annotations and tasks |
 | GET | /annotations | List annotations (filter by type, orphans) |
 | GET | /tasks | List tasks (filter by status, orphans; sort by id, updatedAt) |
 | POST | /scan | Trigger async re-scan |
